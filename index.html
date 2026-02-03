@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Panda ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0; padding: 0; display: flex; justify-content: center; align-items: center;
+            height: 100vh; background: linear-gradient(135deg, #ffafbd 0%, #ffc3a0 100%);
+            font-family: 'Poppins', sans-serif; overflow: hidden; text-align: center; position: relative;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4); padding: 3rem;
+            border-radius: 25px; box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            width: 90%; max-width: 600px; z-index: 10; animation: fadeIn 1.2s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        h1 { font-family: 'Dancing Script', cursive; color: #d63384; font-size: 2.5rem; margin-bottom: 30px; line-height: 1.4; }
+        
+        .buttons-wrapper {
+            display: flex; justify-content: space-around; align-items: center;
+            margin-top: 40px; min-height: 100px; position: relative;
+        }
+
+        button {
+            padding: 15px 40px; font-size: 1.2rem; font-weight: 600; border: none; 
+            border-radius: 50px; cursor: pointer; transition: all 0.3s ease; 
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); width: 160px;
+        }
+
+        #yesBtn { background-color: #ff4b5c; color: white; animation: pulse 1.5s infinite; z-index: 11; }
+        #noBtn { background-color: #7b2cbf; color: white; z-index: 11; }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        
+        .falling-element { position: absolute; font-size: 25px; pointer-events: none; animation: fall 5s linear forwards; opacity: 0; z-index: 1; }
+        @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.8; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+        
+        .proposal-success { font-family: 'Dancing Script', cursive; color: #d63384; font-size: 2.8rem; animation: zoomIn 1s ease-out; }
+        @keyframes zoomIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<audio id="romanticMusic" loop>
+    <source src="https://docs.google.com/uc?export=download&id=1-Fp8KNM085Rsrj9vIXfAniW7sh668Gxs" type="audio/mpeg">
+</audio>
+
+<audio id="clickSound">
+    <source src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container">
+    <h1 id="question">My dearest Panda, kya aap janti hain...?</h1>
+    <div class="buttons-wrapper" id="btnWrapper">
+        <button id="yesBtn" onclick="nextStep()">Haan!</button>
+        <button id="noBtn" onmouseover="dodge(this)" onclick="dodge(this)">Nahi!</button>
+    </div>
+</div>
+
+<script>
+    const question = document.getElementById('question');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const music = document.getElementById('romanticMusic');
+    const clickSound = document.getElementById('clickSound');
+    
+    let step = 0;
+    let musicStarted = false;
+
+    const proposalSteps = [
+        {
+            q: "My dearest Panda, kya aap janti hain... <br>ki aap mere liye kitni special hain?",
+            yes: "Janti hun!", no: "Nahi toh!"
+        },
+        {
+            q: "Achcha! Toh kya aap mere saath <br>har subah apni Coffee peena chahengi?<br><span style='font-size:16px; color:#d63384; font-weight:600;'>Main khud banaya karunga aapke liye</span>",
+            yes: "Haan bilkul!", no: "Shayad nahi..."
+        },
+        {
+            q: "Aur kya aap meri... <br>Secret Keeper banengi, hamesha?",
+            yes: "Hamesha!", no: "Dekhenge!"
+        },
+        {
+            q: "Panda, ab ek bohat important baat... ❤️",
+            yes: "Ji boliye?", no: "Ji?"
+        },
+        {
+            q: "Panda... <br><strong>Will you be my Valentine?</strong> ❤️",
+            yes: "YES! I will! 😍", no: "No 😜",
+            final: true
+        }
+    ];
+
+    function playAudio() {
+        clickSound.currentTime = 0;
+        clickSound.play();
+        if (!musicStarted) {
+            music.play().catch(e => console.log("Music error: ", e));
+            musicStarted = true;
+        }
+    }
+
+    function nextStep() {
+        playAudio();
+        if (step < proposalSteps.length - 1) {
+            step++;
+            updateContent();
+        }
+    }
+
+    function updateContent() {
+        const current = proposalSteps[step];
+        question.innerHTML = current.q;
+        yesBtn.innerText = current.yes;
+        noBtn.innerText = current.no;
+
+        noBtn.style.position = 'static';
+        noBtn.style.transform = 'none';
+
+        if (current.final) {
+            yesBtn.onclick = () => {
+                playAudio();
+                question.innerHTML = "YAAY! I am so lucky! 😍<br>Panda, aap ne mera din bana diya!<br>Happy Valentine's Day! 💕";
+                question.classList.add('proposal-success');
+                yesBtn.style.display = 'none';
+                noBtn.style.display = 'none';
+                startCelebration();
+            };
+        }
+    }
+
+    function dodge(btn) {
+        playAudio();
+        btn.style.position = 'fixed';
+        const x = Math.random() * (window.innerWidth - btn.clientWidth - 100) + 50;
+        const y = Math.random() * (window.innerHeight - btn.clientHeight - 100) + 50;
+        btn.style.left = x + 'px';
+        btn.style.top = y + 'px';
+    }
+
+    function startCelebration() {
+        for (let i = 0; i < 150; i++) {
+            setTimeout(createIcon, i * 80);
+        }
+    }
+
+    function createIcon() {
+        const icons = ['❤️', '💖', '✨', '🌹', '☕', '🐼', '🍫'];
+        const el = document.createElement('div');
+        el.className = 'falling-element';
+        el.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.animationDuration = (Math.random() * 2 + 3) + 's';
+        el.style.fontSize = (Math.random() * 15 + 20) + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 5000);
+    }
+</script>
+
+</body>
+</html>
